@@ -2,29 +2,15 @@
 ##########################
 # docker
 docker_user: "{{ operator_user }}"
-# docker_insecure_registries:
-#   - registry.lab.nfgd.net
-#   - registry.services.lab.nfgd.net
-# 
-# docker_registry:       registry.lab.nfgd.net/dockerhub
-# docker_registry_netbox: registry.lab.nfgd.net/osism
-# docker_registry_kolla: registry.lab.nfgd.net/osism
 
 ##########################
 # operator
 
 operator_user: dragon
-
-running_in_container:      '{{ lookup("ansible.builtin.pipe", "test -d /ansible && echo true || echo false") | bool }}'
-operator_private_key_file: '{{ "/ansible/secrets/id_rsa.operator" if running_in_container else lookup("env", "HOME") + "/.ssh/id_rsa" }}'
-operator_public_key:       '{{ lookup("ansible.builtin.pipe", "ssh-keygen -y -f " + operator_private_key_file) }}'
-
-operator_authorized_keys:
-  - "{{ operator_public_key }}"
+operator_authorized_keys: '{{ [operator_public_key] | union(lookup("file", "~/.ssh/authorized_keys").splitlines()) }}'
 
 ##########################
 # hosts
-
 hostname_use_fqdn: true
 
 ##########################
