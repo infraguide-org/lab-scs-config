@@ -29,23 +29,6 @@ docker_namespace:         "kolla/release/{{ openstack_version }}"
 
 
 ##########################################################
-# loadbalancer
-
-# kolla_internal_fqdn: int.os.lab.nfgd.net
-# kolla_external_fqdn: services.lab.nfgd.net
-# 
-kolla_internal_vip_address: 10.20.8.35
-kolla_external_vip_address: 10.34.10.35
-# 
-# # TODO
-# # kolla_enable_tls_internal: "yes"
-# # kolla_enable_tls_external: "yes"
-kolla_enable_tls_internal: "no"
-kolla_enable_tls_external: "no"
-
-# kolla_copy_ca_into_containers: "yes"
-
-##########################################################
 # openstack
 
 # generic
@@ -53,14 +36,6 @@ openstack_service_workers: 5
 
 # elasticsearch
 opensearch_heap_size: "4g"
-
-
-# octavia
-# TODO
-# octavia_network_type: tenant
-
-# designate
-# designate_ns_record: openstack.lab.nfgd.net
 
 # ceilometer
 # With ceilometer enabled, its polling agents serve their samples on this
@@ -106,11 +81,11 @@ enable_docker_repo: "no"
 enable_heat: "yes"
 enable_mariabackup: "yes"
 # enable_cluster_user_trust: "yes"
-# ---
+
 enable_letsencrypt: "yes"
 letsencrypt_email:  "admin@lab.nfgd.net"
 letsencrypt_external_fqdns: "{{[kolla_external_fqdn] + openstack_external_fqdns + ceph_external_fqdns + registry_fqdn}}"
-# ---
+
 enable_ceph:     "no"
 enable_ceph_rgw: "yes"
 enable_ceph_rgw_keystone: "yes"
@@ -121,7 +96,6 @@ ceph_rgw_swift_account_in_url: "yes"
 ceph_rgw_swift_compatibility: "yes"
 ceph_nova_user: cinder
 
-# ---
 enable_cinder:               "yes"
 enable_cinder_backup:        "yes"
 enable_cinder_backend_iscsi: "no"
@@ -130,6 +104,7 @@ cinder_backend_ceph:         "yes"
 cinder_backup_driver:        "ceph"
 cinder_cluster_name:         "ceph"
 cinder_cluster_skip_precheck: "no"
+
 # The first entry repeats the kolla-ansible default, so existing volumes
 # (host@rbd-1#...) keep their backend. Each entry needs <cluster>.conf in
 # overlays/cinder and <cluster>.client.<user>.keyring in cinder-volume and
@@ -141,22 +116,6 @@ cinder_ceph_backends:
     user: cinder
     pool: volumes
     enabled: true
-  - name: rbd-az1
-    cluster: cephaz1
-    user: cinder
-    pool: volumes
-    enabled: true
-  - name: rbd-az2
-    cluster: cephaz2
-    user: cinder
-    pool: volumes
-    enabled: true
-
-cinder_default_availability_zone: "az1"
-
-# cinder_backup_backend_ceph_name: rbd-default
-# ceph_cinder_backup_pool_name: backups
-# ceph_cinder_backup_user: cinder-backup
 
 cinder_backup_ceph_backend:
   name:    "rbd-backup"
@@ -166,39 +125,21 @@ cinder_backup_ceph_backend:
   type:     rbd
   enabled: "{{ enable_cinder_backup | bool }}"
 
-# ---
+
 enable_cloudkitty:            "no"
 cloudkitty_collector_backend: "prometheus"
 cloudkitty_storage_backend:   "influxdb" # "opensearch"
 enable_influxdb:              "{{enable_cloudkitty}}"
-# Source: https://github.com/infraguide-org/lab-openstack
-# Copyright (c) 2026 infraguide.org, MIT License
-# ---
+
 enable_designate:                    "false"
 designate_backend:                   "bind9"
 designate_ns_record:                 [ "dns.lab.nfgd.net" ]
 designate_enable_notifications_sink: "yes"
-# Source: https://github.com/infraguide-org/lab-openstack
-# Copyright (c) 2026 infraguide.org, MIT License
-# ---
+
 haproxy_single_external_frontend: "yes"
 
-# NOTE:
-# To make this work we need follliwing DNS entries
-# DNS for OpenStack
-# *.os.svc.lab.nfgd.net              -> default.os.svc.lab.nfgd.net
-# *.openstack.services.lab.nfgd.net  -> default.os.svc.lab.nfgd.net
-# default.os.svc.lab.nfgd.net        -> default.os5.svc.lab.nfgd.net
-# defaul.os5.svc.lab.nfgd.net        -> [IP]
-#
-# # DNS for Ceph
-# *.ceph.services.lab.nfgd.net       -> default.ceph.svc.lab.nfgd.net
-# default.ceph.svc.lab.nfgd.net      -> default.ceph3.svc.lab.nfgd.net
-# default.ceph3.svc.lab.nfgd.net     -> [IP]
-
-#
-# OpenStack
-#
+##########################################################
+# Endpoints
 
 # user acceess
 grafana_external_fqdn:                 "monitoring.openstack.services.{{external_domain}}"
@@ -276,9 +217,8 @@ openstack_external_fqdns: |
   }}
 
 
-#
+##########################################################
 # Ceph
-#
 
 # user access
 dashboard_ceph_fqdn:                   "dashboard.ceph.services.{{external_domain}}"
@@ -303,61 +243,32 @@ registry_fqdn:
   - "artifact-repositry.services.{{external_domain}}"
   - "ar.svc.{{external_domain}}"
   - "reg.svc.{{external_domain}}"
-# ---
+
 glance_backend_ceph: "yes"
 glance_backend_file: "no"
-# ---
+
 enable_ironic:          "false"
 enable_ironic_ipxe:     "yes"
 enable_ironic_pxe_uefi: "yes"
-# ---
+
 keystone_token_provider: 'fernet'
 fernet_token_expiry: 86400
-# Source: https://github.com/infraguide-org/lab-openstack
-# Copyright (c) 2026 infraguide.org, MIT License
-# ---
-# TODO
-# kolla_internal_fqdn:        "master.{{internal_domain}}"
-kolla_internal_fqdn:        "int.{{internal_domain}}"
-# FIXME: remove to inventory
-internal_domain:            "os.lab.nfgd.net"
 
+kolla_internal_fqdn:        "int.{{internal_domain}}"
 # kolla_external_fqdn:        "os.services.{{external_domain}}"
 kolla_external_fqdn:        "{{keystone_external_fqdn}}"
-# FIXME: remove to inventory
-external_domain:            "lab.nfgd.net"
 
-# kolla_container_engine:     docker
-#
-# Docker
-#
-# FIXME: remove to inventory
-# docker_registry_insecure: "yes"
-# docker_registry:          "registry.lab.nfgd.net"
-# docker_namespace:         "quay/openstack.kolla"
-# docker_registry_username:
-# docker_registry_password:
+kolla_enable_tls_external: "yes"
+kolla_enable_tls_internal: "no"
 
-# config_strategy: "COPY_ALWAYS"
 kolla_base_distro: "ubuntu"
-# ---
+
 enable_central_logging: "false"
 enable_fluentd:         "false"
 # enable_prometheus_elasticsearch_exporter: "yes"
 # opensearch_soft_retention_period_days: "2"
 # opensearch_hard_retention_period_days: "3"
-# ---
-enable_magnum:             "false"
-enable_cluster_user_trust: "yes"
-
-magnum_extra_volumes:
-  - "/etc/capi/helm:/usr/local/bin/helm"
-# ---
-enable_masakari:                 "false"
-enable_masakari_instancemonitor: "{{ enable_masakari | bool }}"
-# enable_masakari_hostmonitor:     "{{ enable_masakari | bool }}"
 enable_masakari_hostmonitor:     "no"
-# ---
 enable_grafana:                           "yes"
 enable_prometheus:                        "yes"
 enable_prometheus_haproxy_exporter:       "yes"
@@ -384,10 +295,10 @@ prometheus_blackbox_exporter_endpoints: |
       | product(['os_endpoint:https://'] ) | list | map('join', ':')
       | zip(openstack_external_fqdns) | list | map('join')
   }}
-# ---
 # neutron
 neutron_ovn_availability_zones: [nova]
-neutron_plugin_agent:        "openvswitch"
+# neutron_plugin_agent:        "openvswitch"
+neutron_plugin_agent:        "ovn"
 enable_neutron_dvr: "no"
 enable_neutron_vpnaas: "yes"
 enable_neutron_provider_networks: "yes"
@@ -419,7 +330,6 @@ nova_backend_ceph:      "yes"
 nova_backend:           "rbd"
 nova_compute_virt_type: "kvm"
 nova_console:           "novnc"
-# ---
 enable_octavia: "yes"
 octavia_provider_drivers: amphora:Amphora
 # 2025.1
@@ -428,8 +338,16 @@ octavia_provider_drivers: amphora:Amphora
 # 2025.2
 # enable_redis:   "no"
 # enable_valkey:  "yes"
-# ---
 # https://www.rabbitmq.com/partitions.html
 rabbitmq_cluster_partition_handling: autoheal
-# ---
 enable_skyline: yes
+
+enable_magnum:             "false"
+enable_cluster_user_trust: "yes"
+
+magnum_extra_volumes:
+  - "/etc/capi/helm:/usr/local/bin/helm"
+enable_masakari:                 "false"
+enable_masakari_instancemonitor: "{{ enable_masakari | bool }}"
+# enable_masakari_hostmonitor:     "{{ enable_masakari | bool }}"
+

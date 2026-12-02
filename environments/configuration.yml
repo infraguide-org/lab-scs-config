@@ -1,45 +1,31 @@
 ---
 ##########################
 # docker
-
-docker_version: '5:28.5.2'
 docker_user: "{{ operator_user }}"
-docker_insecure_registries:
-  - registry.lab.nfgd.net
-  - registry.services.lab.nfgd.net
-
-docker_registry:       registry.lab.nfgd.net/dockerhub
-docker_registry_kolla: registry.lab.nfgd.net/osism
+# docker_insecure_registries:
+#   - registry.lab.nfgd.net
+#   - registry.services.lab.nfgd.net
+# 
+# docker_registry:       registry.lab.nfgd.net/dockerhub
+# docker_registry_netbox: registry.lab.nfgd.net/osism
+# docker_registry_kolla: registry.lab.nfgd.net/osism
 
 ##########################
 # operator
 
 operator_user: dragon
 
-# yamllint disable rule:line-length
-operator_public_key: [CHANGEME]
-# yamllint enable rule:line-length
+running_in_container:      '{{ lookup("ansible.builtin.pipe", "test -d /ansible && echo true || echo false") | bool }}'
+operator_private_key_file: '{{ "/ansible/secrets/id_rsa.operator" if running_in_container else lookup("env", "HOME") + "/.ssh/id_rsa" }}'
+operator_public_key:       '{{ lookup("ansible.builtin.pipe", "ssh-keygen -y -f " + operator_private_key_file) }}'
 
 operator_authorized_keys:
   - "{{ operator_public_key }}"
 
 ##########################
-# resolvconf
-
-# DOCS: https://osism.tech/docs/guides/configuration-guide/commons/resolvconf
-resolvconf_nameserver:
-  - 9.9.9.9
-  - 149.112.112.112
-resolvconf_search: lab.nfgd.net
-
-##########################
 # hosts
 
 hostname_use_fqdn: true
-
-hosts_additional_entries:
-  int.os.lab.nfgd.net: 10.20.8.35
-  services.lab.nfgd.net: 10.34.10.35
 
 ##########################
 # chrony
@@ -48,11 +34,8 @@ hosts_additional_entries:
 chrony_servers:
   - 0.de.pool.ntp.org
   - 1.de.pool.ntp.org
-ceph_cluster_fsid: 1959570b-e2e3-4017-a5dc-c7606c5068fd
 
 ##########################
-# TODO:
-
 required_packages_default:
   - curl
   - dmidecode
@@ -70,14 +53,3 @@ required_packages_default:
   - tmux
   - tree
   - whois
-
-
-proxy_proxies:
-  http: "http://proxy.lab.nfgd.net:3128"
-  https: "http://proxy.lab.nfgd.net:3128"
-proxy_no_proxy_extra:
-  - lab.nfgd.net
-  - 10.0.0.0/8
-  - 172.16.0.0/12
-  - 192.168.0.0/16
-
