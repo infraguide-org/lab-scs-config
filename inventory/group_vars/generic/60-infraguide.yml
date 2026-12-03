@@ -1,3 +1,5 @@
+# Source: https://github.com/infraguide-org/lab-scs-config
+# Copyright (c) 2026 infraguide.org, MIT License
 ---
 ##########################
 # docker
@@ -117,8 +119,8 @@ frr_managed_externally:       false
 
 ##########################
 # Neutron
-neutron_bridge_name:         "br-pblc0,br-lmgt0,br-ex0"
-neutron_external_interface:  "pblc0,lmgt0,xtrn0"
+neutron_bridge_name:         "br-pblc1,br-lmgt0,br-ex0"
+neutron_external_interface:  "pblc1,lmgt0,xtrn0"
 neutron_dnsmasq_dns_servers: "8.8.8.8"
 neutron_dns_domain:           lab.nfgd.net.
 ml2_network_vlan_ranges:
