@@ -306,7 +306,8 @@ enable_neutron_port_forwarding: "yes"
 enable_neutron_agent_ha: "yes"
 enable_neutron_qos: "yes"
 neutron_ovn_vpn_agent_extra_volumes: []
-openvswitch_hostname: "{{ ansible_facts.hostname }}"
+# openvswitch_hostname: "{{ ansible_facts.hostname }}"
+openvswitch_hostname: "{{ inventory_hostname }}"
 
 
 # enable_neutron_genericswitch: "yes"
