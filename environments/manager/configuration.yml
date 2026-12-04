@@ -21,6 +21,7 @@ ara_server_host: "{{ hostvars[inventory_hostname]['ansible_' + internal_interfac
 
 netbox_enable: true
 netbox_api_url: "http://{{ hostvars[inventory_hostname]['ansible_' + internal_interface]['ipv4']['address'] }}:8121"
+netbox_host: "{{ hostvars[inventory_hostname]['ansible_' + internal_interface]['ipv4']['address'] }}"
 
 ##########################
 # celery
