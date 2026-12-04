@@ -3,19 +3,3 @@
 ##########################################################
 # ansible
 nfgd_id: 24
-
-##########################################################
-# ceph
-
-# NOTE: Uncomment this when this node is a part of the Ceph cluster.
-# monitor_address: 192.168.16.10
-# radosgw_address: 192.168.16.10
-
-# NOTE: Uncomment this when this node should be an OSD node. The OSD devices
-#       used for Ceph must be modified.
-# DOCS: https://osism.tech/docs/guides/configuration-guide/ceph/#osd-devices
-# ceph_osd_devices:
-#   sdb:
-#   sdc:
-#   sdd:
-#   sde:

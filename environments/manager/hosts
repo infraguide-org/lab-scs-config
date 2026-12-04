@@ -7,3 +7,6 @@
 
 [manager]
 manager.mgmt.lab.nfgd.net
+
+[generic:children]
+manager

@@ -33,7 +33,6 @@ osism_api_host: "{{ hostvars[inventory_hostname]['ansible_' + internal_interface
 configuration_git_protocol:   https
 configuration_git_host:       github.com
 configuration_git_port:       443
-configuration_git_repository: infraguide-org/lab-scs-config
 configuration_git_version:    main
 configuration_no_log:         false
 

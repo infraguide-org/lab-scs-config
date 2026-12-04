@@ -13,6 +13,7 @@ docker_registry:                 registry.lab.nfgd.net/dockerhub
 docker_registry_netbox:          registry.lab.nfgd.net/osism
 docker_registry_kolla:           registry.lab.nfgd.net/osism
 docker_registry_openstackclient: registry.lab.nfgd.net/osism
+docker_registry_ansible:         registry.lab.nfgd.net/osism
 
 ##########################
 # resolvconf
@@ -53,6 +54,7 @@ proxy_no_proxy_extra:
 
 ##########################
 # configuration
+configuration_git_repository: infraguide-org/lab-scs-config
 configuration_git_proxy:      http://proxy.lab.nfgd.net:3128
 
 ##########################
