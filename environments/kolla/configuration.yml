@@ -69,22 +69,15 @@ opensearch_heap_size: "4g"
 # TODO
 ##########################################################
 # letsencrypt
-# enable_letsencrypt: "yes"
-# letsencrypt_email: "<The email used for registration and recovery contact>"
-# kolla_enable_tls_external: "yes"
-# kolla_enable_tls_internal: "yes"
+enable_letsencrypt: "no"
+letsencrypt_email: "admin@infraguide.org"
+letsencrypt_external_fqdns: "{{[kolla_external_fqdn] + openstack_external_fqdns + ceph_external_fqdns + registry_fqdn}}"
 
-
-# TODO
-# ---
 enable_docker_repo: "no"
 enable_heat: "yes"
 enable_mariabackup: "yes"
 # enable_cluster_user_trust: "yes"
 
-enable_letsencrypt: "yes"
-letsencrypt_email:  "admin@lab.nfgd.net"
-letsencrypt_external_fqdns: "{{[kolla_external_fqdn] + openstack_external_fqdns + ceph_external_fqdns + registry_fqdn}}"
 
 enable_ceph:     "no"
 enable_ceph_rgw: "yes"
@@ -258,7 +251,7 @@ kolla_internal_fqdn:        "int.{{internal_domain}}"
 # kolla_external_fqdn:        "os.services.{{external_domain}}"
 kolla_external_fqdn:        "{{keystone_external_fqdn}}"
 
-kolla_enable_tls_external: "yes"
+kolla_enable_tls_external: "{{ override_kolla_enable_tls_external | default('yes') }}"
 kolla_enable_tls_internal: "no"
 
 kolla_base_distro: "ubuntu"
@@ -331,7 +324,9 @@ nova_backend_ceph:      "yes"
 nova_backend:           "rbd"
 nova_compute_virt_type: "kvm"
 nova_console:           "novnc"
-enable_octavia: "yes"
+# TODO
+# enable_octavia: "yes"
+enable_octavia: "no"
 octavia_provider_drivers: amphora:Amphora
 # 2025.1
 # enable_redis:   "yes"

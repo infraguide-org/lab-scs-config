@@ -5,9 +5,7 @@ docker_user: "{{ operator_user }}"
 
 ##########################
 # operator
-
 operator_user: dragon
-operator_authorized_keys: '{{ [operator_public_key] | union(lookup("file", "~/.ssh/authorized_keys").splitlines()) }}'
 
 ##########################
 # hosts

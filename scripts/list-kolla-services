@@ -1,0 +1,38 @@
+#!/bin/bash
+# usage: kolla-enabled.sh       prints "<service> enabled|disabled" in deployment order
+set -euo pipefail
+
+INVENTORY=/ansible/inventory/hosts.yml
+VARIABLE_FILES="-e @/opt/configuration/environments/configuration.yml -e @/opt/configuration/environments/kolla/configuration.yml"
+
+DEPLOYMENT_ORDER="common letsencrypt loadbalancer openvswitch ovn memcached redis mariadb rabbitmq
+  keystone horizon placement glance cinder neutron nova heat skyline octavia prometheus grafana"
+
+TEMPLATE='{% for name in lookup("varnames", "^enable_", wantlist=True) | sort %}
+{{ name | replace("enable_", "") }} {{ "enabled" if lookup("vars", name) | bool else "disabled" }}
+{% endfor %}'
+
+all_switches() {
+  docker exec -e ANSIBLE_TRANSFORM_INVALID_GROUP_CHARS=ignore osism-ansible ansible -i $INVENTORY $VARIABLE_FILES -m debug \
+    -a "$(jq -nc --arg msg "$TEMPLATE" '{msg: $msg}')" 'manager[0]' |
+    sed '1s/.*=> //' | jq -r .msg | sed '/^$/d'
+}
+
+kolla_playbooks() {
+  osism apply 2>/dev/null | awk -F'|' '$3 ~ /kolla/ {gsub(/ /, "", $2); print $2}'
+}
+
+keep_services() {
+  awk -v playbooks="$(kolla_playbooks)" '
+    BEGIN { n = split(playbooks, list, "\n"); for (i = 1; i <= n; i++) is_playbook[list[i]] = 1 }
+    { name = $1; gsub(/_/, "-", name); if (name in is_playbook) print }'
+}
+
+in_deployment_order() {
+  awk -v order="$DEPLOYMENT_ORDER" '
+    BEGIN { n = split(order, list, " "); for (i = 1; i <= n; i++) rank[list[i]] = i }
+    { print ($1 in rank ? rank[$1] : 1000), $0 }' |
+    sort -n -s -k1,1 | cut -d" " -f2-
+}
+
+all_switches | keep_services | in_deployment_order | column -t
