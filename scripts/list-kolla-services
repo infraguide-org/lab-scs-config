@@ -5,7 +5,7 @@ set -euo pipefail
 INVENTORY=/ansible/inventory/hosts.yml
 VARIABLE_FILES="-e @/opt/configuration/environments/configuration.yml -e @/opt/configuration/environments/kolla/configuration.yml"
 
-DEPLOYMENT_ORDER="common letsencrypt loadbalancer openvswitch ovn memcached redis mariadb rabbitmq
+DEPLOYMENT_ORDER="common letsencrypt loadbalancer openvswitch ovn memcached redis valkey mariadb rabbitmq
   keystone horizon placement glance cinder neutron nova heat skyline octavia prometheus grafana"
 
 TEMPLATE='{% for name in lookup("varnames", "^enable_", wantlist=True) | sort %}

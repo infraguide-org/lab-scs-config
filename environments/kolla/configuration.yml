@@ -18,16 +18,6 @@
 # naming one series while the tags name another fails the pull.
 docker_namespace:         "kolla/release/{{ openstack_version }}"
 
-# TODO:
-# skopeo list-tags docker://registry.osism.tech/quay/openstack.kolla/neutron-server
-# skopeo list-tags docker://registry.osism.tech/kolla/release/2025.1/neutron-server
-# kolla_neutron_version: "28.0.3.20261019"
-# kolla_neutron_version: "28.0.3.20261008"
-#neutron_server_image: registry.osism.tech/kolla/release/2026.1/neutron-server
-# neutron_server_tag: 28.0.3.20261019
-#neutron_tag: 28.0.3.20261019
-
-
 ##########################################################
 # openstack
 
@@ -240,7 +230,7 @@ registry_fqdn:
 glance_backend_ceph: "yes"
 glance_backend_file: "no"
 
-enable_ironic:          "false"
+enable_ironic:          "no"
 enable_ironic_ipxe:     "yes"
 enable_ironic_pxe_uefi: "yes"
 
@@ -256,8 +246,8 @@ kolla_enable_tls_internal: "no"
 
 kolla_base_distro: "ubuntu"
 
-enable_central_logging: "false"
-enable_fluentd:         "false"
+enable_central_logging: "no"
+enable_fluentd:         "{{enable_central_logging}}"
 # enable_prometheus_elasticsearch_exporter: "yes"
 # opensearch_soft_retention_period_days: "2"
 # opensearch_hard_retention_period_days: "3"
@@ -291,16 +281,11 @@ prometheus_blackbox_exporter_endpoints: |
 # neutron
 neutron_ovn_availability_zones: [nova]
 # neutron_plugin_agent:        "openvswitch"
-neutron_plugin_agent:        "ovn"
-enable_neutron_dvr: "no"
-enable_neutron_vpnaas: "yes"
-enable_neutron_provider_networks: "yes"
-enable_neutron_port_forwarding: "yes"
+neutron_plugin_agent:    "ovn"
+enable_neutron_dvr:      "yes"
 enable_neutron_agent_ha: "yes"
-enable_neutron_qos: "yes"
-neutron_ovn_vpn_agent_extra_volumes: []
-# openvswitch_hostname: "{{ ansible_facts.hostname }}"
-openvswitch_hostname: "{{ inventory_hostname }}"
+enable_neutron_qos:      "yes"
+openvswitch_hostname:    "{{ inventory_hostname }}"
 
 
 # enable_neutron_genericswitch: "yes"
@@ -319,30 +304,31 @@ openvswitch_hostname: "{{ inventory_hostname }}"
 # enable_neutron_metering: "no"             # Enables o to account the traffic in/out of the OpenStack environment
 # enable_neutron_infoblox_ipam_agent: "no"  # IPAM, DNS, DHCP via InfoBlox
 # enable_neutron_port_forwarding: "no"      # Port Forwarding
-# ---
+
+# nova
 nova_backend_ceph:      "yes"
 nova_backend:           "rbd"
 nova_compute_virt_type: "kvm"
 nova_console:           "novnc"
-# TODO
+
+# octavia
 # enable_octavia: "yes"
 enable_octavia: "no"
 octavia_provider_drivers: amphora:Amphora
-# 2025.1
-# enable_redis:   "yes"
-# enable_valkey:  "no"
-# 2025.2
-# enable_redis:   "no"
-# enable_valkey:  "yes"
+
+# rebbitmq
 # https://www.rabbitmq.com/partitions.html
 rabbitmq_cluster_partition_handling: autoheal
 enable_skyline: yes
 
+# magnum
 enable_magnum:             "false"
 enable_cluster_user_trust: "yes"
 
 magnum_extra_volumes:
   - "/etc/capi/helm:/usr/local/bin/helm"
+
+# masakari
 enable_masakari:                 "false"
 enable_masakari_instancemonitor: "{{ enable_masakari | bool }}"
 # enable_masakari_hostmonitor:     "{{ enable_masakari | bool }}"
